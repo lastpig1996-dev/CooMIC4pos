@@ -1,0 +1,607 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>同人場 POS 收銀機</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body{
+    margin:0;
+    background:#f3f4f8;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    padding-bottom:330px;
+}
+
+/* 頂部 */
+
+.header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    background:linear-gradient(135deg,#6c5ce7,#8e7dff);
+    color:white;
+    text-align:center;
+    padding:18px 12px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+
+.title{
+    font-size:26px;
+    font-weight:800;
+}
+
+.subtitle{
+    margin-top:4px;
+    opacity:0.9;
+    font-size:14px;
+}
+
+/* 搜尋 */
+
+.search-box{
+    padding:12px;
+    background:white;
+    position:sticky;
+    top:84px;
+    z-index:999;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+.search-box input{
+    width:100%;
+    height:52px;
+    border:none;
+    border-radius:14px;
+    background:#f3f4f8;
+    padding:0 16px;
+    font-size:18px;
+}
+
+/* 容器 */
+
+.container{
+    padding:14px;
+    max-width:850px;
+    margin:auto;
+}
+
+/* 分類 */
+
+.category{
+    margin-top:28px;
+    margin-bottom:14px;
+    font-size:22px;
+    font-weight:800;
+    color:#5f27cd;
+}
+
+/* 卡片 */
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* 商品 */
+
+.name{
+    font-size:19px;
+    font-weight:700;
+    line-height:1.5;
+    word-break:break-word;
+}
+
+.price{
+    margin-top:8px;
+    color:#666;
+    font-size:17px;
+}
+
+/* 控制區 */
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:18px;
+    gap:12px;
+}
+
+.counter{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.counter button{
+    width:56px;
+    height:56px;
+    border:none;
+    border-radius:16px;
+    background:#ececff;
+    font-size:30px;
+    font-weight:bold;
+    color:#5f27cd;
+}
+
+.counter input{
+    width:76px;
+    height:56px;
+    border:none;
+    border-radius:14px;
+    background:#f5f6fb;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+/* 快捷 */
+
+.quick{
+    display:flex;
+    gap:8px;
+}
+
+.quick button{
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    background:#dfe6ff;
+    font-size:15px;
+    font-weight:700;
+}
+
+/* 底部 */
+
+.bottom{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    background:white;
+    border-top-left-radius:26px;
+    border-top-right-radius:26px;
+    padding:18px;
+    box-shadow:0 -5px 20px rgba(0,0,0,0.15);
+}
+
+/* 金額 */
+
+.total{
+    font-size:42px;
+    font-weight:900;
+    color:#6c5ce7;
+    text-align:center;
+}
+
+.info{
+    margin-top:14px;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-size:20px;
+    font-weight:700;
+}
+
+/* 收款 */
+
+.pay{
+    width:100%;
+    height:60px;
+    border:none;
+    border-radius:16px;
+    background:#f3f4f8;
+    margin-top:14px;
+    padding:0 18px;
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* 按鈕 */
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+}
+
+.clear{
+    flex:1;
+    height:60px;
+    border:none;
+    border-radius:16px;
+    background:#ff6b6b;
+    color:white;
+    font-size:22px;
+    font-weight:800;
+}
+
+.finish{
+    flex:1;
+    height:60px;
+    border:none;
+    border-radius:16px;
+    background:#6c5ce7;
+    color:white;
+    font-size:22px;
+    font-weight:800;
+}
+
+@media(max-width:600px){
+
+    .row{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .counter{
+        width:100%;
+        justify-content:space-between;
+    }
+
+    .quick{
+        width:100%;
+    }
+
+    .quick button{
+        flex:1;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="title">🛒 同人場 POS 收銀機</div>
+    <div class="subtitle">滿 500 元抽獎一次</div>
+</div>
+
+<div class="search-box">
+    <input id="search" placeholder="搜尋商品名稱...">
+</div>
+
+<div class="container" id="productList"></div>
+
+<div class="bottom">
+
+    <div class="total">
+        NT$ <span id="total">0</span>
+    </div>
+
+    <div class="info">
+
+        <div class="info-row">
+            <span>🎁 抽獎次數</span>
+            <span id="bonus">0</span>
+        </div>
+
+        <div class="info-row">
+            <span>💰 找零</span>
+            <span>NT$ <span id="change">0</span></span>
+        </div>
+
+    </div>
+
+    <input
+        type="number"
+        id="paid"
+        class="pay"
+        placeholder="客人付款金額"
+    >
+
+    <div class="buttons">
+        <button class="clear" onclick="clearAll()">
+            清除
+        </button>
+
+        <button class="finish" onclick="finishOrder()">
+            完成結帳
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const products = [
+
+{
+category:"進擊的巨人相關",
+items:[
+["包場禮SET (無寶石吊飾)",600],
+["寶石吊飾",269],
+["寶石吊飾兩件優惠",500],
+["EMA明信片組 (閃卡明信片+透卡)",149],
+["幹部組套組 (閃卡明信片+透卡)",139],
+["自由套組 (變化卡+透卡)",109]
+]
+},
+
+{
+category:"GIVEN相關",
+items:[
+["大SET",600],
+["軌跡SET",260],
+["莓狗SET",250],
+["真冬生日特調飲吊飾",100],
+["🍭棒棒糖狗",59],
+["去海邊小卡組(4入)",100],
+["柊貓飯友",200],
+["由紀立牌",299]
+]
+}
+
+];
+
+const list = document.getElementById("productList");
+
+function renderProducts(){
+
+    list.innerHTML = "";
+
+    products.forEach(group=>{
+
+        const category = document.createElement("div");
+        category.className = "category";
+        category.innerText = group.category;
+
+        list.appendChild(category);
+
+        group.items.forEach(item=>{
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            card.innerHTML = `
+
+                <div class="name">
+                    ${item[0]}
+                </div>
+
+                <div class="price">
+                    NT$ ${item[1]}
+                </div>
+
+                <div class="row">
+
+                    <div class="counter">
+
+                        <button class="minus">
+                            −
+                        </button>
+
+                        <input
+                            type="number"
+                            value="0"
+                            min="0"
+                            data-price="${item[1]}"
+                        >
+
+                        <button class="plus">
+                            ＋
+                        </button>
+
+                    </div>
+
+                    <div class="quick">
+                        <button class="quick1">
+                            +1
+                        </button>
+
+                        <button class="quick5">
+                            +5
+                        </button>
+                    </div>
+
+                </div>
+
+            `;
+
+            list.appendChild(card);
+
+        });
+
+    });
+
+}
+
+renderProducts();
+
+/* 點擊 */
+
+document.addEventListener("click",function(e){
+
+    /* + */
+
+    if(e.target.classList.contains("plus")){
+
+        const input =
+        e.target.parentElement.querySelector("input");
+
+        input.value = Number(input.value) + 1;
+
+        calculate();
+
+    }
+
+    /* - */
+
+    if(e.target.classList.contains("minus")){
+
+        const input =
+        e.target.parentElement.querySelector("input");
+
+        let value = Number(input.value) - 1;
+
+        if(value < 0){
+            value = 0;
+        }
+
+        input.value = value;
+
+        calculate();
+
+    }
+
+    /* 快捷 +1 */
+
+    if(e.target.classList.contains("quick1")){
+
+        const input =
+        e.target.closest(".card")
+        .querySelector("input");
+
+        input.value = Number(input.value) + 1;
+
+        calculate();
+
+    }
+
+    /* 快捷 +5 */
+
+    if(e.target.classList.contains("quick5")){
+
+        const input =
+        e.target.closest(".card")
+        .querySelector("input");
+
+        input.value = Number(input.value) + 5;
+
+        calculate();
+
+    }
+
+});
+
+/* 計算 */
+
+function calculate(){
+
+    let total = 0;
+
+    document
+    .querySelectorAll("input[data-price]")
+    .forEach(input=>{
+
+        const qty =
+        Number(input.value) || 0;
+
+        const price =
+        Number(input.dataset.price);
+
+        total += qty * price;
+
+    });
+
+    document.getElementById("total").innerText =
+    total;
+
+    /* 滿額 */
+
+    document.getElementById("bonus").innerText =
+    Math.floor(total / 500);
+
+    /* 找零 */
+
+    const paid =
+    Number(document.getElementById("paid").value) || 0;
+
+    const change = paid - total;
+
+    document.getElementById("change").innerText =
+    change > 0 ? change : 0;
+
+}
+
+/* 手動輸入 */
+
+document
+.querySelectorAll("input[data-price]")
+.forEach(input=>{
+
+    input.addEventListener("input",calculate);
+
+});
+
+document
+.getElementById("paid")
+.addEventListener("input",calculate);
+
+/* 搜尋 */
+
+document
+.getElementById("search")
+.addEventListener("input",function(e){
+
+    const keyword =
+    e.target.value.toLowerCase();
+
+    document
+    .querySelectorAll(".card")
+    .forEach(card=>{
+
+        const text =
+        card.innerText.toLowerCase();
+
+        card.style.display =
+        text.includes(keyword)
+        ? ""
+        : "none";
+
+    });
+
+});
+
+/* 清除 */
+
+function clearAll(){
+
+    document
+    .querySelectorAll("input[data-price]")
+    .forEach(input=>{
+
+        input.value = 0;
+
+    });
+
+    document.getElementById("paid").value = "";
+
+    calculate();
+
+}
+
+/* 完成 */
+
+function finishOrder(){
+
+    alert("結帳完成 ✨");
+
+    clearAll();
+
+}
+
+calculate();
+
+</script>
+
+</body>
+</html>
+```
