@@ -1,0 +1,10 @@
+```json id="u1a1w9"
+{
+  "name": "同人場POS收銀機",
+  "short_name": "POS收銀",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f4f8",
+  "theme_color": "#6c5ce7"
+}
+```
